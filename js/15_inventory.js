@@ -1,0 +1,294 @@
+/* Hotbar, inventory (stacks, split, move) and 2x2 crafting. */
+
+const ICON = {},
+  TILEURL = [],
+  NS = 41,
+  slots = new Array(NS).fill(0),
+  cnts = new Array(NS).fill(0),
+  hcs = [],
+  ihs = [];
+let selSlot = 0,
+  invOpen = false,
+  carry = -1; // 0-8 hotbar, 9-35 inventory, 36-39 crafting grid, 40 craft result
+const bar = $("bar"),
+  inv = $("inv"),
+  box = $("invbox"),
+  cpan = $("craft");
+bar.style.backgroundImage = `url(${touch ? TEX.hotbar : TEX.hotbar9})`;
+box.style.backgroundImage = `url(${TEX.inv})`;
+const isSp = (id) => id >= 14 && id <= 19;
+const FT = { 1: [0, 1, 2], 4: [4, 5, 4], 20: [21, 22, 11] },
+  BTILE = { 2: 2, 3: 3, 5: 6, 6: 8, 9: 10, 10: 11, 11: 12, 12: 13, 13: 14 };
+function resetInv() {
+  slots.fill(0);
+  cnts.fill(0);
+  slots[8] = 7;
+  cnts[8] = 1;
+  selSlot = 0;
+  carry = -1;
+} // nothing but the water bucket
+function canAdd(id) {
+  for (let i = 0; i < 36; i++) if (!slots[i] || (slots[i] == id && cnts[i] < 64)) return true;
+  return false;
+}
+function addItem(id, n) {
+  // returns what did not fit
+  for (let pass = 0; pass < 2 && n > 0; pass++)
+    for (let i = 0; i < 36 && n > 0; i++) {
+      if (pass == 0 && slots[i] == id && cnts[i] < 64) {
+        const k = Math.min(n, 64 - cnts[i]);
+        cnts[i] += k;
+        n -= k;
+      } else if (pass == 1 && !slots[i]) {
+        const k = Math.min(n, 64);
+        slots[i] = id;
+        cnts[i] = k;
+        n -= k;
+      }
+    }
+  updateUI();
+  return n;
+}
+function craftResult() {
+  // 2x2 recipes
+  const g = [36, 37, 38, 39].map((i) => slots[i]),
+    n = g.filter(Boolean).length;
+  if (n == 1 && g.includes(4)) return [10, 4]; // 1 log -> 4 planks
+  if (n == 4 && g.every((v) => v == 10)) return [20, 1]; // 4 planks -> crafting table
+  if (n == 2 && ((g[0] == 10 && g[2] == 10) || (g[1] == 10 && g[3] == 10))) return [18, 4]; // 2 planks top+bottom -> 4 sticks
+  return null;
+}
+function takeResult() {
+  const r = craftResult();
+  if (!r) return;
+  const s0 = slots.slice(),
+    c0 = cnts.slice();
+  if (addItem(r[0], r[1]) > 0) {
+    for (let i = 0; i < NS; i++) {
+      slots[i] = s0[i];
+      cnts[i] = c0[i];
+    }
+    return;
+  }
+  for (const i of [36, 37, 38, 39])
+    if (slots[i]) {
+      if (--cnts[i] <= 0) {
+        slots[i] = 0;
+        cnts[i] = 0;
+      }
+    }
+}
+function clickSlot(i) {
+  if (i == 40) {
+    takeResult();
+    updateUI();
+    return;
+  }
+  if (carry < 0) {
+    if (slots[i]) carry = i;
+    updateUI();
+    return;
+  }
+  if (i != carry) {
+    if (slots[i] && slots[i] == slots[carry]) {
+      const k = Math.min(cnts[carry], 64 - cnts[i]);
+      cnts[i] += k;
+      cnts[carry] -= k;
+      if (cnts[carry] <= 0) {
+        slots[carry] = 0;
+        cnts[carry] = 0;
+      }
+    } else {
+      [slots[i], slots[carry]] = [slots[carry], slots[i]];
+      [cnts[i], cnts[carry]] = [cnts[carry], cnts[i]];
+    }
+  }
+  carry = -1;
+  updateUI();
+}
+function returnCraft() {
+  for (const i of [36, 37, 38, 39]) {
+    if (!slots[i]) continue;
+    const id = slots[i];
+    let n = cnts[i];
+    slots[i] = 0;
+    cnts[i] = 0;
+    n = addItem(id, n);
+    for (; n > 0; n--) spawnDrop(id, Math.floor(P.x), Math.floor(P.y) + 1, Math.floor(P.z));
+  }
+}
+let altAt = 0;
+function altSlot(i) {
+  // right-click / long-press: place ONE carried item, or split a stack in half
+  altAt = performance.now();
+  if (i == 40) return;
+  if (carry >= 0 && carry != i) {
+    const id = slots[carry];
+    if (!slots[i] || (slots[i] == id && cnts[i] < 64)) {
+      if (!slots[i]) {
+        slots[i] = id;
+        cnts[i] = 0;
+      }
+      cnts[i]++;
+      cnts[carry]--;
+      if (cnts[carry] <= 0) {
+        slots[carry] = 0;
+        cnts[carry] = 0;
+        carry = -1;
+      }
+    }
+    updateUI();
+    return;
+  }
+  if (carry < 0 && slots[i] && cnts[i] > 1) {
+    const e = [...Array(40).keys()].find((k) => !slots[k]);
+    if (e !== undefined) {
+      const h = cnts[i] >> 1;
+      cnts[i] -= h;
+      slots[e] = slots[i];
+      cnts[e] = h;
+    }
+    updateUI();
+  }
+}
+function pick(n) {
+  selSlot = n - 1;
+  updateUI();
+}
+function showHeld() {
+  // new first-person view: no arm while holding something
+  const id = slots[selSlot],
+    cube = holdEl.querySelector(".cube"),
+    spr = $("spr");
+  $("hand").style.visibility = id ? "hidden" : "visible";
+  if (!id) {
+    holdEl.style.display = "none";
+    return;
+  }
+  holdEl.style.display = "block";
+  if (isSp(id) || id == 7) {
+    cube.style.display = "none";
+    spr.style.display = "block";
+    spr.src = id == 7 ? ICON[7] : TILEURL[id == 14 ? 15 : id + 1];
+  } else {
+    spr.style.display = "none";
+    cube.style.display = "block";
+    const f = FT[id] || [BTILE[id], BTILE[id], BTILE[id]],
+      tl = [f[1], f[1], f[1], f[1], f[0], f[2]];
+    for (let k = 0; k < 6; k++) cube.children[k].style.backgroundImage = `url(${TILEURL[tl[k]]})`;
+  }
+}
+function updateUI() {
+  const r = craftResult();
+  slots[40] = r ? r[0] : 0;
+  cnts[40] = r ? r[1] : 0;
+  for (let i = 0; i < NS; i++) {
+    const h = slots[i] ? `<img src="${ICON[slots[i]]}">${cnts[i] > 1 ? `<b>${cnts[i]}</b>` : ""}` : "";
+    if (i < 9) {
+      hcs[i].innerHTML = h;
+      hcs[i].classList.toggle("on", i == selSlot);
+    }
+    ihs[i].innerHTML = h;
+    ihs[i].classList.toggle("on", i < 9 && i == selSlot);
+    ihs[i].classList.toggle("pk", i == carry);
+  }
+  showHeld();
+}
+function toggleInv() {
+  if (inMenu || !ready) return;
+  if ($("ov").style.display != "none" && !invOpen) return;
+  invOpen = !invOpen;
+  inv.style.display = invOpen ? "flex" : "none";
+  carry = -1;
+  if (!invOpen) returnCraft();
+  updateUI();
+  if (invOpen) {
+    running = false;
+    held.mine = held.place = false;
+    inp.jump = false;
+    if (!touch && document.pointerLockElement) document.exitPointerLock();
+  } else if (touch) running = true;
+  else renderer.domElement.requestPointerLock();
+}
+function buildUI() {
+  bar.innerHTML = "";
+  hcs.length = 0;
+  for (let i = 0; i < 10; i++) {
+    if (i == 0 && !touch) continue; // the 3-dots button only exists on touch
+    const d = document.createElement("div");
+    d.className = "hc";
+    if (i == 0) d.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+    else hcs.push(d);
+    d.onpointerdown = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (i == 0) toggleInv();
+      else pick(i);
+    };
+    bar.appendChild(d);
+  }
+  const IW = 300,
+    IH = 160,
+    mk = (x, y) => {
+      const d = document.createElement("div");
+      d.className = "is";
+      d.style.cssText = `left:${(x / IW) * 100}%;top:${(y / IH) * 100}%;width:${(29 / IW) * 100}%;height:${(29 / IH) * 100}%`;
+      box.appendChild(d);
+      return d;
+    };
+  box.innerHTML = "";
+  for (let r = 0; r < 3; r++)
+    for (let c = 0; c < 9; c++) ihs[9 + r * 9 + c] = mk(13.5 + 30.75 * c, 23 + 30.5 * r);
+  for (let c = 0; c < 9; c++) ihs[c] = mk(13.5 + 30.75 * c, 122);
+  cpan.innerHTML = "<span>Crafting</span>";
+  const grid = document.createElement("div");
+  grid.className = "cg";
+  for (let i = 36; i < 40; i++) {
+    const d = document.createElement("div");
+    d.className = "cs";
+    ihs[i] = d;
+    grid.appendChild(d);
+  }
+  cpan.appendChild(grid);
+  const ar = document.createElement("span");
+  ar.textContent = "➜";
+  cpan.appendChild(ar);
+  const rs = document.createElement("div");
+  rs.className = "cs";
+  ihs[40] = rs;
+  cpan.appendChild(rs);
+  for (let i = 0; i < NS; i++) {
+    const d = ihs[i];
+    let tm = 0,
+      long = false;
+    d.onpointerdown = (e) => {
+      e.preventDefault();
+      if (e.button == 2) return;
+      long = false;
+      clearTimeout(tm);
+      tm = setTimeout(() => {
+        long = true;
+        altSlot(i);
+      }, 450);
+    };
+    d.onpointerup = (e) => {
+      clearTimeout(tm);
+      if (e.button == 2 || long) return;
+      clickSlot(i);
+    };
+    d.onpointerleave = d.onpointercancel = () => clearTimeout(tm);
+    d.oncontextmenu = (e) => {
+      e.preventDefault();
+      clearTimeout(tm);
+      long = true;
+      if (performance.now() - altAt > 800) altSlot(i);
+    };
+  }
+  inv.onpointerdown = (e) => {
+    if (e.target === inv) {
+      e.preventDefault();
+      toggleInv();
+    }
+  };
+  updateUI();
+}

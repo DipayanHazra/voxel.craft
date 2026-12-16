@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Voxel Craft</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div id="cross"></div>
+    <div id="hand"><div id="arm"></div></div>
+    <div id="hold">
+      <div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <img id="spr" alt="" />
+    </div>
+    <div id="bar"></div>
+    <div id="inv">
+      <div id="craft"></div>
+      <div id="invbox"></div>
+    </div>
+    <div id="menu">
+      <div id="mcard">
+        <h1>Voxel Craft</h1>
+        <p>Enter a seed, or leave it empty for a random world</p>
+        <input id="seed" type="text" placeholder="Seed" maxlength="40" autocomplete="off" /><button
+          id="create"
+          disabled
+        >
+          Create World
+        </button>
+      </div>
+    </div>
+    <div id="load">
+      <div id="lcard">
+        <div>Generating world…</div>
+        <div id="lbarbg"><div id="lbar"></div></div>
+        <div id="lpct">0%</div>
+      </div>
+    </div>
+    <div class="t" id="joy"><div id="knob"></div></div>
+    <div class="btn t" id="bPause">❚❚</div>
+    <div class="btn t" id="bJump">▲</div>
+    <div class="btn t" id="bMine">⛏</div>
+    <div class="btn t" id="bPlace">▣</div>
+    <div id="ov" style="display: none">
+      <div id="card">
+        <h1>Voxel Craft</h1>
+        <p id="help"></p>
+        <p id="seedinfo" style="font-size: 12px; opacity: 0.7"></p>
+        <div id="opts">
+          <label
+            >Look sensitivity <span id="sv">1.0×</span
+            ><input id="sens" type="range" min="0.3" max="3" step="0.1" value="1" /></label
+          ><label
+            >Render distance <span id="rv">10</span> chunks<input
+              id="rd"
+              type="range"
+              min="4"
+              max="32"
+              step="1"
+              value="10" /></label
+          ><label class="chk"><input id="aj" type="checkbox" checked /> Auto jump</label
+          ><label class="chk"><input id="ib" type="checkbox" /> Instant break (off = 0.5 s per block)</label
+          ><label
+            >Time of day <span id="tv">07:12</span
+            ><input id="tod" type="range" min="0" max="1439" step="1" value="432"
+          /></label>
+          <div id="tbtn">
+            <button data-t="360">Sunrise</button><button data-t="720">Noon</button
+            ><button data-t="1080">Sunset</button><button data-t="0">Midnight</button>
+          </div>
+        </div>
+        <p id="msg">Generating world…</p>
+        <button id="play" style="display: none">Play</button><button id="toMenu">Return to main menu</button>
+      </div>
+    </div>
+
+    <!-- 3D library (bundled, works offline) -->
+    <script src="js/lib/three.min.js"></script>
+
+    <!-- Textures (paths + fallback for double-click use) -->
+    <script src="js/textures-embedded.js"></script>
+    <script src="js/00_textures.js"></script>
+
+    <!-- Game code: scripts share one global scope, so keep this order -->
+    <script src="js/01_settings.js"></script>
+    <script src="js/02_noise.js"></script>
+    <script src="js/03_world.js"></script>
+    <script src="js/04_rendering.js"></script>
+    <script src="js/05_streaming.js"></script>
+    <script src="js/06_editing.js"></script>
+    <script src="js/07_sky.js"></script>
+    <script src="js/08_player.js"></script>
+    <script src="js/09_input.js"></script>
+    <script src="js/10_interaction.js"></script>
+    <script src="js/11_effects.js"></script>
+    <script src="js/12_drops.js"></script>
+    <script src="js/13_leaves.js"></script>
+    <script src="js/14_game_loop.js"></script>
+    <script src="js/15_inventory.js"></script>
+    <script src="js/16_menu.js"></script>
+    <script src="js/17_boot.js"></script>
+  </body>
+</html>
