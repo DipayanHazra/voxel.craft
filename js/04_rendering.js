@@ -77,7 +77,7 @@ const FACES = [
   },
 ];
 const AO = [0.45, 0.65, 0.82, 1],
-  NT = 23; // NT = tiles in atlas
+  NT = 40; // NT = tiles in atlas
 let mat, pmat, wmat;
 function put(c, k, P, U, Cc, I, mt, ro) {
   if (c[k]) {
@@ -192,7 +192,7 @@ function buildChunk(c) {
             if (t2 == 7)
               return g(xx, y + 1, zz) == 7
                 ? 1
-                : 0.15 + (0.75 * ((Wl[xx - x0 + 1 + S * (zz - z0 + 1 + S * y)] || 8) - 1)) / 7;
+                : 0.15 + (0.75 * (Math.min(8, Wl[xx - x0 + 1 + S * (zz - z0 + 1 + S * y)] || 8) - 1)) / 7;
             return t2 && t2 != 8 ? -1 : 0;
           };
           const ch = (qx, qz) => {
@@ -230,31 +230,37 @@ function buildChunk(c) {
           const f = FACES[fi];
           if (so(x + f.d[0], y + f.d[1], z + f.d[2])) continue;
           const tile =
-              t == 20
-                ? fi == 3
-                  ? 21
-                  : fi == 2
-                    ? 11
-                    : 22
-                : t > 8
-                  ? t + 1
-                  : t == 6
-                    ? 8
-                    : t == 5
-                      ? 6
-                      : t == 4
-                        ? fi == 2 || fi == 3
-                          ? 4
-                          : 5
-                        : t == 3
-                          ? 3
-                          : t == 2
-                            ? 2
-                            : fi == 3
-                              ? 0
-                              : fi == 2
-                                ? 2
-                                : 1,
+              t == 23
+                ? fi == 3 || fi == 2
+                  ? 23
+                  : fi + 1 == c.w[lx + 16 * lz + 256 * y]
+                    ? 25
+                    : 24
+                : t == 20
+                  ? fi == 3
+                    ? 21
+                    : fi == 2
+                      ? 11
+                      : 22
+                  : t > 8
+                    ? t + 1
+                    : t == 6
+                      ? 8
+                      : t == 5
+                        ? 6
+                        : t == 4
+                          ? fi == 2 || fi == 3
+                            ? 4
+                            : 5
+                          : t == 3
+                            ? 3
+                            : t == 2
+                              ? 2
+                              : fi == 3
+                                ? 0
+                                : fi == 2
+                                  ? 2
+                                  : 1,
             n = pos.length / 3;
           const ax = f.d[0] ? 0 : f.d[1] ? 1 : 2,
             a1 = (ax + 1) % 3,

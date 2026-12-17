@@ -1,7 +1,7 @@
-/* Input: keyboard, mouse and touch controls, sprint, pause. */
+/* Input: keyboard, mouse and touch controls, sprint, flying (creative), pause. */
 
 const keys = {},
-  inp = { x: 0, z: 0, jump: false },
+  inp = { x: 0, z: 0, jump: false, down: false },
   held = { mine: false, place: false };
 let running = false,
   cd = 0,
@@ -10,6 +10,11 @@ let running = false,
 addEventListener("keydown", (e) => {
   if (inMenu || e.target.tagName == "INPUT") return;
   keys[e.code] = true;
+  if (e.code == "Space" && !e.repeat && creative) {
+    const n = performance.now();
+    if (n - lastSp < 300) toggleFly();
+    lastSp = n;
+  }
   if ((e.code == "ShiftLeft" || e.code == "ShiftRight") && !e.repeat) sprintOn = true;
   if (/^Digit[1-9]$/.test(e.code)) pick(+e.code[5]);
   if (e.code == "KeyE") toggleInv();
@@ -176,7 +181,15 @@ function hold(id, fn) {
   );
   el.addEventListener("touchcancel", () => fn(false));
 }
-hold("bJump", (v) => (inp.jump = v));
+hold("bJump", (v) => {
+  inp.jump = v;
+  if (v && creative) {
+    const n = performance.now();
+    if (n - lastSp < 300) toggleFly();
+    lastSp = n;
+  }
+});
+hold("bDown", (v) => (inp.down = v));
 hold("bMine", (v) => {
   held.mine = v;
   if (v) cd = 0;

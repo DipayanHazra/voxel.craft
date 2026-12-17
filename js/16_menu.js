@@ -1,4 +1,4 @@
-/* Main menu, seeds, loading screen, return to main menu. */
+/* Main menu, seeds, creative option, loading screen, return to main menu. */
 
 document.body.classList.add("menu");
 function parseSeed(s) {
@@ -54,6 +54,7 @@ function freeWorld() {
 }
 function startWorld(str) {
   const seed = parseSeed(str);
+  setCreative($("creative").checked);
   freeWorld();
   setSeed(seed);
   poolX = poolZ = 1e6;

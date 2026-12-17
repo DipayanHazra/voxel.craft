@@ -1,24 +1,58 @@
-/* Hotbar, inventory (stacks, split, move) and 2x2 crafting. */
+/* Hotbar, inventory (stacks, split, move), 2x2 and crafting table 3x3 recipes, creative item palette. */
 
 const ICON = {},
   TILEURL = [],
-  NS = 41,
+  NS = 51,
   slots = new Array(NS).fill(0),
   cnts = new Array(NS).fill(0),
   hcs = [],
   ihs = [];
 let selSlot = 0,
   invOpen = false,
-  carry = -1; // 0-8 hotbar, 9-35 inventory, 36-39 crafting grid, 40 craft result
+  carry = -1,
+  tableMode = false;
+// 0-8 hotbar, 9-35 inventory, 36-39 2x2 crafting (40 = result), 41-49 crafting table 3x3 (50 = result)
 const bar = $("bar"),
   inv = $("inv"),
   box = $("invbox"),
-  cpan = $("craft");
+  cpan = $("craft"),
+  cpan3 = $("craft3"),
+  pal = $("palette");
 bar.style.backgroundImage = `url(${touch ? TEX.hotbar : TEX.hotbar9})`;
 box.style.backgroundImage = `url(${TEX.inv})`;
-const isSp = (id) => id >= 14 && id <= 19;
+const ITEM_TILE = {
+  14: 15,
+  15: 16,
+  16: 17,
+  17: 18,
+  18: 19,
+  19: 20,
+  21: 26,
+  22: 27,
+  24: 28,
+  25: 29,
+  26: 30,
+  27: 31,
+  28: 32,
+  29: 33,
+  30: 34,
+  31: 35,
+  32: 36,
+  33: 37,
+  34: 38,
+  35: 39,
+};
+const isSp = (id) => ITEM_TILE[id] !== undefined;
+const HAND = new Set([18, 22, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]); // held like a tool (flipped, handle in your hand)
+const MS = (id) => (id == 7 || id == 21 || id == 22 || (id >= 24 && id <= 35) ? 1 : 64); // max stack size
+const PAL = [
+  1, 2, 3, 9, 4, 5, 6, 10, 11, 12, 13, 20, 23, 14, 15, 16, 17, 18, 19, 7, 21, 22, 24, 25, 26, 27, 28, 29, 30,
+  31, 32, 33, 34, 35,
+];
 const FT = { 1: [0, 1, 2], 4: [4, 5, 4], 20: [21, 22, 11] },
   BTILE = { 2: 2, 3: 3, 5: 6, 6: 8, 9: 10, 10: 11, 11: 12, 12: 13, 13: 14 };
+const GRID2 = [36, 37, 38, 39],
+  GRID3 = [41, 42, 43, 44, 45, 46, 47, 48, 49];
 function resetInv() {
   slots.fill(0);
   cnts.fill(0);
@@ -26,21 +60,21 @@ function resetInv() {
   cnts[8] = 1;
   selSlot = 0;
   carry = -1;
-} // nothing but the water bucket
+} // only the water bucket
 function canAdd(id) {
-  for (let i = 0; i < 36; i++) if (!slots[i] || (slots[i] == id && cnts[i] < 64)) return true;
+  for (let i = 0; i < 36; i++) if (!slots[i] || (slots[i] == id && cnts[i] < MS(id))) return true;
   return false;
 }
 function addItem(id, n) {
   // returns what did not fit
   for (let pass = 0; pass < 2 && n > 0; pass++)
     for (let i = 0; i < 36 && n > 0; i++) {
-      if (pass == 0 && slots[i] == id && cnts[i] < 64) {
-        const k = Math.min(n, 64 - cnts[i]);
+      if (pass == 0 && slots[i] == id && cnts[i] < MS(id)) {
+        const k = Math.min(n, MS(id) - cnts[i]);
         cnts[i] += k;
         n -= k;
       } else if (pass == 1 && !slots[i]) {
-        const k = Math.min(n, 64);
+        const k = Math.min(n, MS(id));
         slots[i] = id;
         cnts[i] = k;
         n -= k;
@@ -49,17 +83,35 @@ function addItem(id, n) {
   updateUI();
   return n;
 }
-function craftResult() {
-  // 2x2 recipes
-  const g = [36, 37, 38, 39].map((i) => slots[i]),
-    n = g.filter(Boolean).length;
-  if (n == 1 && g.includes(4)) return [10, 4]; // 1 log -> 4 planks
-  if (n == 4 && g.every((v) => v == 10)) return [20, 1]; // 4 planks -> crafting table
-  if (n == 2 && ((g[0] == 10 && g[2] == 10) || (g[1] == 10 && g[3] == 10))) return [18, 4]; // 2 planks top+bottom -> 4 sticks
+function recipe(ids, N) {
+  // the only recipes for now
+  const cells = [];
+  for (let i = 0; i < N * N; i++) if (ids[i]) cells.push([Math.floor(i / N), i % N, ids[i]]);
+  if (!cells.length) return null;
+  const r0 = Math.min(...cells.map((c) => c[0])),
+    r1 = Math.max(...cells.map((c) => c[0])),
+    c0 = Math.min(...cells.map((c) => c[1])),
+    c1 = Math.max(...cells.map((c) => c[1]));
+  const h = r1 - r0 + 1,
+    w = c1 - c0 + 1,
+    n = cells.length,
+    all = (id) => cells.every((c) => c[2] == id);
+  if (n == 1 && cells[0][2] == 4) return [10, 4]; // 1 log -> 4 planks
+  if (n == 4 && h == 2 && w == 2 && all(10)) return [20, 1]; // 4 planks (2x2) -> crafting table
+  if (n == 2 && w == 1 && h == 2 && all(10)) return [18, 4]; // 2 planks top+bottom -> 4 sticks
+  if (n == 2 && all(16)) return [22, 1]; // 2 iron, any orientation -> shears
+  if (n == 3 && w == 3 && h == 2 && all(16)) {
+    const s = new Set(cells.map((c) => (c[0] - r0) * 3 + (c[1] - c0)));
+    if (s.has(0) && s.has(2) && s.has(4)) return [21, 1];
+  } // 3 iron in a V -> bucket
   return null;
 }
-function takeResult() {
-  const r = craftResult();
+function takeResult(res) {
+  const cells = res == 40 ? GRID2 : GRID3,
+    r = recipe(
+      cells.map((i) => slots[i]),
+      res == 40 ? 2 : 3,
+    );
   if (!r) return;
   const s0 = slots.slice(),
     c0 = cnts.slice();
@@ -70,7 +122,7 @@ function takeResult() {
     }
     return;
   }
-  for (const i of [36, 37, 38, 39])
+  for (const i of cells)
     if (slots[i]) {
       if (--cnts[i] <= 0) {
         slots[i] = 0;
@@ -79,8 +131,8 @@ function takeResult() {
     }
 }
 function clickSlot(i) {
-  if (i == 40) {
-    takeResult();
+  if (i == 40 || i == 50) {
+    takeResult(i);
     updateUI();
     return;
   }
@@ -90,8 +142,8 @@ function clickSlot(i) {
     return;
   }
   if (i != carry) {
-    if (slots[i] && slots[i] == slots[carry]) {
-      const k = Math.min(cnts[carry], 64 - cnts[i]);
+    if (slots[i] && slots[i] == slots[carry] && MS(slots[i]) > 1) {
+      const k = Math.min(cnts[carry], MS(slots[i]) - cnts[i]);
       cnts[i] += k;
       cnts[carry] -= k;
       if (cnts[carry] <= 0) {
@@ -107,7 +159,7 @@ function clickSlot(i) {
   updateUI();
 }
 function returnCraft() {
-  for (const i of [36, 37, 38, 39]) {
+  for (const i of [...GRID2, ...GRID3]) {
     if (!slots[i]) continue;
     const id = slots[i];
     let n = cnts[i];
@@ -121,10 +173,10 @@ let altAt = 0;
 function altSlot(i) {
   // right-click / long-press: place ONE carried item, or split a stack in half
   altAt = performance.now();
-  if (i == 40) return;
+  if (i == 40 || i == 50) return;
   if (carry >= 0 && carry != i) {
     const id = slots[carry];
-    if (!slots[i] || (slots[i] == id && cnts[i] < 64)) {
+    if (!slots[i] || (slots[i] == id && cnts[i] < MS(id))) {
       if (!slots[i]) {
         slots[i] = id;
         cnts[i] = 0;
@@ -151,12 +203,17 @@ function altSlot(i) {
     updateUI();
   }
 }
+function givePal(id) {
+  slots[selSlot] = id;
+  cnts[selSlot] = MS(id) == 1 ? 1 : 64;
+  updateUI();
+} // creative: infinite items
 function pick(n) {
   selSlot = n - 1;
   updateUI();
 }
 function showHeld() {
-  // new first-person view: no arm while holding something
+  // no arm while holding something; tools are flipped so the handle sits in your hand
   const id = slots[selSlot],
     cube = holdEl.querySelector(".cube"),
     spr = $("spr");
@@ -169,19 +226,29 @@ function showHeld() {
   if (isSp(id) || id == 7) {
     cube.style.display = "none";
     spr.style.display = "block";
-    spr.src = id == 7 ? ICON[7] : TILEURL[id == 14 ? 15 : id + 1];
+    spr.src = id == 7 ? ICON[7] : TILEURL[ITEM_TILE[id]];
+    spr.className = HAND.has(id) ? "tool" : "itm";
   } else {
     spr.style.display = "none";
     cube.style.display = "block";
     const f = FT[id] || [BTILE[id], BTILE[id], BTILE[id]],
-      tl = [f[1], f[1], f[1], f[1], f[0], f[2]];
+      tl = id == 23 ? [25, 24, 24, 24, 23, 23] : [f[1], f[1], f[1], f[1], f[0], f[2]];
     for (let k = 0; k < 6; k++) cube.children[k].style.backgroundImage = `url(${TILEURL[tl[k]]})`;
   }
 }
 function updateUI() {
-  const r = craftResult();
-  slots[40] = r ? r[0] : 0;
-  cnts[40] = r ? r[1] : 0;
+  const r2 = recipe(
+      GRID2.map((i) => slots[i]),
+      2,
+    ),
+    r3 = recipe(
+      GRID3.map((i) => slots[i]),
+      3,
+    );
+  slots[40] = r2 ? r2[0] : 0;
+  cnts[40] = r2 ? r2[1] : 0;
+  slots[50] = r3 ? r3[0] : 0;
+  cnts[50] = r3 ? r3[1] : 0;
   for (let i = 0; i < NS; i++) {
     const h = slots[i] ? `<img src="${ICON[slots[i]]}">${cnts[i] > 1 ? `<b>${cnts[i]}</b>` : ""}` : "";
     if (i < 9) {
@@ -194,10 +261,13 @@ function updateUI() {
   }
   showHeld();
 }
-function toggleInv() {
+function toggleInv(table) {
+  // table=true opens the crafting table (3x3)
   if (inMenu || !ready) return;
   if ($("ov").style.display != "none" && !invOpen) return;
   invOpen = !invOpen;
+  tableMode = invOpen && table === true;
+  inv.classList.toggle("table", tableMode);
   inv.style.display = invOpen ? "flex" : "none";
   carry = -1;
   if (!invOpen) returnCraft();
@@ -240,23 +310,38 @@ function buildUI() {
   for (let r = 0; r < 3; r++)
     for (let c = 0; c < 9; c++) ihs[9 + r * 9 + c] = mk(13.5 + 30.75 * c, 23 + 30.5 * r);
   for (let c = 0; c < 9; c++) ihs[c] = mk(13.5 + 30.75 * c, 122);
-  cpan.innerHTML = "<span>Crafting</span>";
-  const grid = document.createElement("div");
-  grid.className = "cg";
-  for (let i = 36; i < 40; i++) {
+  const panel = (el, title, cells, res, cls) => {
+    el.innerHTML = "<span>" + title + "</span>";
+    const g = document.createElement("div");
+    g.className = cls;
+    for (const i of cells) {
+      const d = document.createElement("div");
+      d.className = "cs";
+      ihs[i] = d;
+      g.appendChild(d);
+    }
+    el.appendChild(g);
+    const ar = document.createElement("span");
+    ar.textContent = "➜";
+    el.appendChild(ar);
+    const rs = document.createElement("div");
+    rs.className = "cs";
+    ihs[res] = rs;
+    el.appendChild(rs);
+  };
+  panel(cpan, "Crafting", GRID2, 40, "cg");
+  panel(cpan3, "Crafting Table", GRID3, 50, "cg3");
+  pal.innerHTML = "";
+  for (const id of PAL) {
     const d = document.createElement("div");
-    d.className = "cs";
-    ihs[i] = d;
-    grid.appendChild(d);
+    d.className = "ps";
+    d.innerHTML = `<img src="${ICON[id]}">`;
+    d.onpointerdown = (e) => {
+      e.preventDefault();
+      givePal(id);
+    };
+    pal.appendChild(d);
   }
-  cpan.appendChild(grid);
-  const ar = document.createElement("span");
-  ar.textContent = "➜";
-  cpan.appendChild(ar);
-  const rs = document.createElement("div");
-  rs.className = "cs";
-  ihs[40] = rs;
-  cpan.appendChild(rs);
   for (let i = 0; i < NS; i++) {
     const d = ihs[i];
     let tm = 0,

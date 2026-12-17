@@ -15,19 +15,18 @@
     </div>
     <div id="bar"></div>
     <div id="inv">
+      <div id="palette"></div>
       <div id="craft"></div>
+      <div id="craft3"></div>
       <div id="invbox"></div>
     </div>
     <div id="menu">
       <div id="mcard">
         <h1>Voxel Craft</h1>
         <p>Enter a seed, or leave it empty for a random world</p>
-        <input id="seed" type="text" placeholder="Seed" maxlength="40" autocomplete="off" /><button
-          id="create"
-          disabled
-        >
-          Create World
-        </button>
+        <input id="seed" type="text" placeholder="Seed" maxlength="40" autocomplete="off" /><label id="crow"
+          ><input id="creative" type="checkbox" /> Creative mode (infinite items, flying)</label
+        ><button id="create" disabled>Create World</button>
       </div>
     </div>
     <div id="load">
@@ -39,6 +38,7 @@
     </div>
     <div class="t" id="joy"><div id="knob"></div></div>
     <div class="btn t" id="bPause">❚❚</div>
+    <div class="btn t" id="bDown">▼</div>
     <div class="btn t" id="bJump">▲</div>
     <div class="btn t" id="bMine">⛏</div>
     <div class="btn t" id="bPlace">▣</div>
@@ -61,6 +61,7 @@
               value="10" /></label
           ><label class="chk"><input id="aj" type="checkbox" checked /> Auto jump</label
           ><label class="chk"><input id="ib" type="checkbox" /> Instant break (off = 0.5 s per block)</label
+          ><label class="chk"><input id="crt" type="checkbox" /> Creative mode (infinite items, flying)</label
           ><label
             >Time of day <span id="tv">07:12</span
             ><input id="tod" type="range" min="0" max="1439" step="1" value="432"

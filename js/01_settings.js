@@ -1,4 +1,4 @@
-/* Settings and helpers: DOM shortcut, touch detection, saved options (sensitivity, auto jump, instant break, render distance), time-of-day controls. */
+/* Settings and helpers: DOM shortcut, touch detection, saved options (sensitivity, auto jump, instant break, render distance, creative mode), time-of-day controls. */
 
 const $ = (id) => document.getElementById(id);
 const touch = matchMedia("(pointer:coarse)").matches || "ontouchstart" in window;
@@ -9,13 +9,17 @@ $("help").innerHTML = touch
 let sens = 1,
   autoJ = true,
   instant = false,
-  rdSet = 10;
+  rdSet = 10,
+  creative = false,
+  flying = false,
+  lastSp = 0;
 try {
   const s = JSON.parse(localStorage.getItem("vc") || "{}");
   if (s.sens) sens = s.sens;
   if (s.aj === false) autoJ = false;
   if (s.ib) instant = true;
   if (s.rd) rdSet = Math.max(4, Math.min(32, s.rd | 0));
+  if (s.cr) creative = true;
 } catch (e) {}
 $("sens").value = sens;
 $("sv").textContent = sens.toFixed(1) + "×";
@@ -25,7 +29,7 @@ $("rd").value = rdSet;
 $("rv").textContent = rdSet;
 function save() {
   try {
-    localStorage.setItem("vc", JSON.stringify({ sens, aj: autoJ, ib: instant, rd: rdSet }));
+    localStorage.setItem("vc", JSON.stringify({ sens, aj: autoJ, ib: instant, rd: rdSet, cr: creative }));
   } catch (e) {}
 }
 $("sens").oninput = (e) => {
@@ -41,6 +45,23 @@ $("ib").onchange = (e) => {
   instant = e.target.checked;
   save();
 };
+function setCreative(v) {
+  creative = !!v;
+  flying = false;
+  document.body.classList.toggle("creative", creative);
+  document.body.classList.remove("flying");
+  $("crt").checked = creative;
+  $("creative").checked = creative;
+  save();
+}
+$("crt").onchange = (e) => setCreative(e.target.checked);
+function toggleFly() {
+  if (!creative) return;
+  flying = !flying;
+  document.body.classList.toggle("flying", flying);
+  P.vy = 0;
+}
+setCreative(creative);
 $("rd").oninput = (e) => {
   rdSet = +e.target.value;
   $("rv").textContent = rdSet;

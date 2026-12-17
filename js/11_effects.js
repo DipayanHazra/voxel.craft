@@ -6,7 +6,7 @@ const hand = $("hand"),
   TPX = [],
   FR = [],
   parts = [],
-  BT = { 1: 0, 2: 2, 3: 3, 4: 5, 5: 6, 6: 8, 9: 10, 10: 11, 11: 12, 12: 13, 13: 14, 20: 22 };
+  BT = { 1: 0, 2: 2, 3: 3, 4: 5, 5: 6, 6: 8, 9: 10, 10: 11, 11: 12, 12: 13, 13: 14, 20: 22, 23: 24 };
 let swT = 0,
   swHold = 0,
   mT = 0,
@@ -215,7 +215,7 @@ function mining(dt, hit) {
     crack.visible = false;
     return;
   }
-  if (!(held.mine && hit && hit.y > 0)) {
+  if (!(held.mine && hit && hit.y > 0 && get(hit.x, hit.y, hit.z) != 7)) {
     mT = 0;
     mKey = "";
     crack.visible = false;
@@ -226,7 +226,7 @@ function mining(dt, hit) {
     mKey = k;
     mT = 0;
   }
-  const insta = instant || get(hit.x, hit.y, hit.z) == 8,
+  const insta = instant || creative || get(hit.x, hit.y, hit.z) == 8,
     need = insta ? 0 : 0.5; // every block takes 0.5 s (plants are instant)
   mT += dt;
   if (mT >= need) {
@@ -237,9 +237,9 @@ function mining(dt, hit) {
     flushDirty(9);
     {
       const did = fl ? 14 : bid == 8 || bid == 7 ? 0 : (DROP[bid] ?? bid);
-      if (did) spawnDrop(did, hit.x, hit.y, hit.z);
+      if (did && !creative) spawnDrop(did, hit.x, hit.y, hit.z);
     }
-    if (bid == 5) leafDrops(hit.x, hit.y, hit.z);
+    if (bid == 5 && !creative) leafDrops(hit.x, hit.y, hit.z);
     if (bid == 4) scheduleDecay(hit.x, hit.y, hit.z);
     mT = 0;
     mKey = "";

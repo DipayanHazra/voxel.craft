@@ -242,7 +242,7 @@ canvas {
   display: block;
 }
 #inv {
-  --iw: min(96vw, 780px, calc(56vh * 300/160));
+  --iw: min(96vw, 780px, calc(50vh * 300/160));
   position: fixed;
   inset: 0;
   display: none;
@@ -424,19 +424,19 @@ body:not(.touch) #bar {
 #hold {
   display: none;
   position: fixed;
-  right: -3vmin;
-  bottom: -7vmin;
-  width: min(62vmin, 330px);
+  right: -8vmin;
+  bottom: -12vmin;
+  width: min(84vmin, 460px);
   aspect-ratio: 1;
   perspective: 520px;
   pointer-events: none;
   transform-origin: 70% 80%;
 }
 .touch #hold {
-  right: 12vw;
+  right: 4vw;
 }
 #hold .cube {
-  --s: min(34vmin, 180px);
+  --s: min(44vmin, 240px);
   position: absolute;
   left: calc(50% - var(--s) / 2);
   top: calc(40% - var(--s) / 2);
@@ -475,12 +475,20 @@ body:not(.touch) #bar {
 #spr {
   display: none;
   position: absolute;
-  left: 10%;
-  top: 6%;
-  width: 80%;
   image-rendering: pixelated;
-  transform: rotate(14deg);
   filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.4));
+}
+#spr.tool {
+  left: 2%;
+  top: -4%;
+  width: 100%;
+  transform: rotate(-6deg) scaleX(-1);
+}
+#spr.itm {
+  left: 15%;
+  top: 8%;
+  width: 72%;
+  transform: rotate(10deg);
 }
 #craft {
   display: flex;
@@ -519,4 +527,74 @@ body:not(.touch) #bar {
 .cs.pk {
   outline: 3px solid #ffd54a;
   outline-offset: -3px;
+}
+body.creative #inv:not(.table) #craft,
+#inv.table #craft {
+  display: none;
+}
+#craft3 {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--iw) * 0.03);
+  margin-bottom: calc(var(--iw) * 0.02);
+  padding: calc(var(--iw) * 0.02) calc(var(--iw) * 0.04);
+  background: #c6c6c6;
+  border: 3px solid #000;
+  font-size: calc(var(--iw) * 0.04);
+  color: #404040;
+  font-weight: 700;
+}
+#inv:not(.table) #craft3 {
+  display: none;
+}
+.cg3 {
+  display: grid;
+  grid-template-columns: repeat(3, calc(var(--iw) * 0.1));
+}
+#palette {
+  display: none;
+  grid-template-columns: repeat(9, calc(var(--iw) * 0.085));
+  padding: calc(var(--iw) * 0.012);
+  background: #c6c6c6;
+  border: 3px solid #000;
+  margin-bottom: calc(var(--iw) * 0.02);
+}
+body.creative #inv:not(.table) #palette {
+  display: grid;
+}
+.ps {
+  width: calc(var(--iw) * 0.085);
+  height: calc(var(--iw) * 0.085);
+  background: #8b8b8b;
+  border: 2px solid;
+  border-color: #373737 #fff #fff #373737;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.ps img {
+  width: 82%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+#bDown {
+  display: none;
+  right: calc(env(safe-area-inset-right, 0px) + 36px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 52px);
+  width: 46px;
+  height: 46px;
+  font-size: 18px;
+}
+.touch.flying #bDown {
+  display: flex;
+}
+#crow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+  font-size: 14px;
 }

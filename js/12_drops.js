@@ -22,7 +22,7 @@ function itemGeo(id) {
     ind = [],
     e = 0.002;
   if (isSp(id)) {
-    const tile = id == 14 ? 15 : id + 1,
+    const tile = ITEM_TILE[id],
       g = new THREE.BufferGeometry();
     g.setAttribute(
       "position",
@@ -42,31 +42,37 @@ function itemGeo(id) {
   for (let fi = 0; fi < 6; fi++) {
     const f = FACES[fi],
       tile =
-        id == 20
-          ? fi == 3
-            ? 21
-            : fi == 2
-              ? 11
-              : 22
-          : id > 8
-            ? id + 1
-            : id == 6
-              ? 8
-              : id == 5
-                ? 6
-                : id == 4
-                  ? fi == 2 || fi == 3
-                    ? 4
-                    : 5
-                  : id == 3
-                    ? 3
-                    : id == 2
-                      ? 2
-                      : fi == 3
-                        ? 0
-                        : fi == 2
-                          ? 2
-                          : 1,
+        id == 23
+          ? fi == 3 || fi == 2
+            ? 23
+            : fi == 5
+              ? 25
+              : 24
+          : id == 20
+            ? fi == 3
+              ? 21
+              : fi == 2
+                ? 11
+                : 22
+            : id > 8
+              ? id + 1
+              : id == 6
+                ? 8
+                : id == 5
+                  ? 6
+                  : id == 4
+                    ? fi == 2 || fi == 3
+                      ? 4
+                      : 5
+                    : id == 3
+                      ? 3
+                      : id == 2
+                        ? 2
+                        : fi == 3
+                          ? 0
+                          : fi == 2
+                            ? 2
+                            : 1,
       n = pos.length / 3;
     for (const q of f.c) {
       pos.push(q[0] - 0.5, q[1] - 0.5, q[2] - 0.5);

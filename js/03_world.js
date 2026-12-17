@@ -1,4 +1,4 @@
-/* World generation: seed, terrain height from several noises, caves, water, sand, ores, trees, grass and flowers. One chunk = 16 x 64 x 16 blocks. */
+/* World generation: seed, terrain from several noises, caves, water, sand, ores, trees, grass and flowers. One chunk = 16 x 64 x 16 blocks. */
 
 // blocks: 0 air,1 grass,2 dirt,3 stone,4 log,5 leaves,6 sand,7 water,8 grass tuft
 const CS = 16,
@@ -128,8 +128,8 @@ function genChunk(cx, cz) {
       }
       for (let y = h + 1; y <= SEA; y++) {
         b[col + 256 * y] = 7;
-        w[col + 256 * y] = 8;
-      }
+        w[col + 256 * y] = 9;
+      } // 9 = water source
     }
   const vein = (id, att, s0, s1, mode) => {
     // ore veins: random walks inside stone

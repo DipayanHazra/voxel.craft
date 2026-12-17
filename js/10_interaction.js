@@ -1,8 +1,8 @@
-/* Targeting ray, block highlight and block placing. */
+/* Targeting ray, block highlight, placing blocks, bucket, crafting table and furnace placement. */
 
 const REACH = 6,
   dirv = new THREE.Vector3();
-function raycast() {
+function raycast(wt) {
   camera.getWorldDirection(dirv);
   const o = camera.position;
   let x = Math.floor(o.x),
@@ -22,7 +22,8 @@ function raycast() {
     t = 0;
   while (t <= REACH) {
     const b = get(x, y, z);
-    if (b && b != 7) return { x, y, z, px: x - f[0], py: y - f[1], pz: z - f[2] }; // water is ignored by the ray
+    if (b && (b != 7 || (wt && lvl(x, y, z) >= 9)))
+      return { x, y, z, px: x - f[0], py: y - f[1], pz: z - f[2] }; // water is ignored by the ray
     if (mx < my && mx < mz) {
       x += sx;
       t = mx;
@@ -53,6 +54,24 @@ function act(hit) {
   if (held.place) {
     const { px, py, pz } = hit,
       sel = slots[selSlot];
+    if (get(hit.x, hit.y, hit.z) == 20) {
+      toggleInv(true);
+      return;
+    } // crafting table
+    if (sel == 21) {
+      // empty bucket: scoop up a water source
+      if (get(hit.x, hit.y, hit.z) == 7 && lvl(hit.x, hit.y, hit.z) >= 9) {
+        setB(hit.x, hit.y, hit.z, 0);
+        flushDirty(9);
+        if (!creative) {
+          slots[selSlot] = 7;
+          cnts[selSlot] = 1;
+        }
+        updateUI();
+        swing();
+      }
+      return;
+    }
     if (!sel || isSp(sel) || cnts[selSlot] < 1) return;
     if (py < 0 || py >= H || sol(get(px, py, pz))) return;
     if (
@@ -65,15 +84,21 @@ function act(hit) {
       py < P.y + PH
     )
       return;
-    setB(px, py, pz, sel, sel == 5 ? 2 : 8);
+    const fy = Math.sin(P.yaw),
+      fz = Math.cos(P.yaw),
+      face = Math.abs(fy) > Math.abs(fz) ? (fy > 0 ? 1 : 0) : fz > 0 ? 5 : 4; // furnace front faces you
+    setB(px, py, pz, sel, sel == 5 ? 2 : sel == 7 ? 9 : sel == 23 ? face + 1 : 8);
     flushDirty(9);
     swing();
-    if (sel != 7) {
-      if (--cnts[selSlot] <= 0) {
+    if (!creative) {
+      if (sel == 7) {
+        slots[selSlot] = 21;
+        cnts[selSlot] = 1;
+      } else if (--cnts[selSlot] <= 0) {
         slots[selSlot] = 0;
         cnts[selSlot] = 0;
       }
-      updateUI();
-    }
+    } // the bucket empties itself
+    updateUI();
   }
 }

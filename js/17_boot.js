@@ -33,6 +33,23 @@ function loadImg(src) {
       TEX.iapple,
       TEX.ttop,
       TEX.tside,
+      TEX.ftop,
+      TEX.fside,
+      TEX.ffront,
+      TEX.ebucket,
+      TEX.shears,
+      TEX.pickaxe_wood,
+      TEX.pickaxe_stone,
+      TEX.pickaxe_iron,
+      TEX.pickaxe_diamond,
+      TEX.axe_wood,
+      TEX.axe_stone,
+      TEX.axe_iron,
+      TEX.axe_diamond,
+      TEX.sword_wood,
+      TEX.sword_stone,
+      TEX.sword_iron,
+      TEX.sword_diamond,
       TEX.moon,
       TEX.bucket,
       TEX.puff,
@@ -84,7 +101,7 @@ function loadImg(src) {
     opacity: 0.72,
     depthWrite: false,
   });
-  const mt = new THREE.Texture(imgs[23]);
+  const mt = new THREE.Texture(imgs[40]);
   mt.needsUpdate = true;
   mt.magFilter = mt.minFilter = THREE.NearestFilter;
   mt.generateMipmaps = false;
@@ -161,7 +178,7 @@ function loadImg(src) {
     const c2 = ic.getContext("2d");
     c2.clearRect(0, 0, 64, 64);
     c2.imageSmoothingEnabled = false;
-    c2.drawImage(imgs[24], 1, 1, 62, 62);
+    c2.drawImage(imgs[41], 1, 1, 62, 62);
     ICON[7] = ic.toDataURL();
   } // water = bucket
   {
@@ -173,23 +190,19 @@ function loadImg(src) {
       c2.drawImage(im, 2, 2, 60, 60);
       return ic.toDataURL();
     };
-    ICON[14] = mkS(imgs[15]);
-    ICON[15] = mkS(imgs[16]);
-    ICON[16] = mkS(imgs[17]);
-    ICON[17] = mkS(imgs[18]);
-    ICON[18] = mkS(imgs[19]);
-    ICON[19] = mkS(imgs[20]);
+    for (const id in ITEM_TILE) ICON[id] = mkS(imgs[ITEM_TILE[id]]);
     ICON[20] = mk(imgs[21], imgs[22], imgs[22]);
+    ICON[23] = mk(imgs[23], imgs[25], imgs[24]);
   } // poppy, coal, raw iron, diamond
   buildUI();
   $("arm").style.backgroundImage = `url(${TEX.hand})`;
-  crackT = makeCrack(imgs[25]);
+  crackT = makeCrack(imgs[42]);
   for (let i = 0; i < 6; i++) {
     const c3 = document.createElement("canvas");
     c3.width = c3.height = 16;
     const x3 = c3.getContext("2d");
     x3.imageSmoothingEnabled = false;
-    x3.drawImage(imgs[25], i * 16, 0, 16, 16, 0, 0, 16, 16);
+    x3.drawImage(imgs[42], i * 16, 0, 16, 16, 0, 0, 16, 16);
     const tx = new THREE.CanvasTexture(c3);
     tx.magFilter = tx.minFilter = THREE.NearestFilter;
     tx.generateMipmaps = false;

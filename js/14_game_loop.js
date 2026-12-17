@@ -1,4 +1,4 @@
-/* Game loop: per-frame update (movement, swimming, camera bob, timers) and rendering. */
+/* Game loop: per-frame update (movement, swimming, flying, camera bob, timers) and rendering. */
 
 let last = performance.now(),
   bobT = 0,
@@ -31,13 +31,20 @@ function update(dt) {
     s = m > 1 ? 1 / m : 1;
   const sprint = sprintOn && kz > 0.1,
     swim = feetW && chestW && sprint;
-  const sp = feetW ? (swim ? 4.6 : 2.1) : sprint ? 5.612 : 4.317; // wading is slow, sprinting in deep water = swimming
+  const fly = creative && flying,
+    sp = fly ? 12 : feetW ? (swim ? 4.6 : 2.1) : sprint ? 5.612 : 4.317; // wading is slow, sprinting in deep water = swimming
   const sn = Math.sin(P.yaw),
     cs = Math.cos(P.yaw);
   P.vx = (kx * cs - kz * sn) * sp * s;
   P.vz = (-kx * sn - kz * cs) * sp * s;
   const jmp = keys.Space || inp.jump;
-  if (feetW) {
+  if (fly) {
+    P.vy = ((jmp ? 1 : 0) - (keys.ShiftLeft || keys.ShiftRight || inp.down ? 1 : 0)) * 7;
+    if (P.ground && P.vy < 0) {
+      flying = false;
+      document.body.classList.remove("flying");
+    }
+  } else if (feetW) {
     P.vy -= 5 * dt;
     P.vy *= Math.max(0, 1 - 3 * dt);
     if (jmp) P.vy = Math.max(P.vy, 3.8);
@@ -100,7 +107,7 @@ function update(dt) {
   camera.fov += ((sprint ? 85 : 75) - camera.fov) * Math.min(1, dt * 8);
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
-  const hit = raycast();
+  const hit = raycast(slots[selSlot] == 21);
   hl.visible = !!hit;
   if (hit) hl.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
   cd -= dt;
