@@ -108,6 +108,7 @@ function update(dt) {
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
   const hit = raycast(slots[selSlot] == 21);
+  lastHit = hit;
   hl.visible = !!hit;
   if (hit) hl.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
   cd -= dt;
@@ -171,5 +172,7 @@ function loop() {
   }
   updateSky();
   updateClouds(dt);
+  updateLOD();
   renderer.render(scene, camera);
+  updateDebug(dt);
 }

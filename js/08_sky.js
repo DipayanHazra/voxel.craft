@@ -131,9 +131,12 @@ function updateSky() {
     _c.copy(WFOG).multiplyScalar(0.25 + 0.75 * day);
     scene.fog.near = 0.1;
     scene.fog.far = 9;
+  } else if (fogOn) {
+    scene.fog.near = Math.max(20, rdSet * 16 * 0.28);
+    scene.fog.far = rdSet * 16 + 6;
   } else {
-    scene.fog.near = Math.max(20, RD * 16 * 0.28);
-    scene.fog.far = RD * 16 + 6;
+    scene.fog.near = 1e8;
+    scene.fog.far = 1e8 + 1;
   }
   renderer.setClearColor(_c);
   scene.fog.color.copy(_c);

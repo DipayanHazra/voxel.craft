@@ -1,4 +1,4 @@
-/* Rendering: Three.js scene, chunk meshing with smooth lighting (ambient occlusion + sky light) for blocks, plants and water. */
+/* Rendering: Three.js scene, chunk meshing with smooth lighting (ambient occlusion + sky light) for blocks, glass, plants and water. */
 
 const renderer = new THREE.WebGLRenderer({ antialias: false });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -9,6 +9,11 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0x86aefe, 45, RD * 16 + 6);
 const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1000);
 camera.rotation.order = "YXZ";
+function applyFar() {
+  camera.far = Math.max(1000, rdSet * 16 * 1.25 + 500);
+  camera.updateProjectionMatrix();
+}
+applyFar();
 addEventListener("resize", () => {
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
@@ -77,7 +82,7 @@ const FACES = [
   },
 ];
 const AO = [0.45, 0.65, 0.82, 1],
-  NT = 40; // NT = tiles in atlas
+  NT = 42; // NT = tiles in atlas
 let mat, pmat, wmat;
 function put(c, k, P, U, Cc, I, mt, ro) {
   if (c[k]) {
@@ -126,7 +131,7 @@ function buildChunk(c) {
   const g = (x, y, z) => (y < 0 ? 3 : y >= H ? 0 : B[x - x0 + 1 + S * (z - z0 + 1 + S * y)]);
   const so = (x, y, z) => {
     const t = g(x, y, z);
-    return t && t != 7 && t != 8 ? 1 : 0;
+    return t && t != 7 && t != 8 && t != 37 ? 1 : 0;
   };
   const lt = (x, y, z) => (y > T[x - x0 + 1 + S * (z - z0 + 1)] ? 1 : 0);
   const pos = [],
@@ -215,7 +220,7 @@ function buildChunk(c) {
           };
           for (const f of FACES) {
             const nb = g(x + f.d[0], y + f.d[1], z + f.d[2]);
-            if (nb == 7 || (nb && nb != 8)) continue;
+            if (nb == 7 || (nb && nb != 8 && nb != 37)) continue;
             const n = wp.length / 3;
             for (const q of f.c) {
               wp.push(x + q[0], y + (q[1] ? ch(q[0], q[2]) : 0), z + q[2]);
@@ -228,6 +233,22 @@ function buildChunk(c) {
         }
         for (let fi = 0; fi < 6; fi++) {
           const f = FACES[fi];
+          if (t == 37) {
+            // glass: see-through cube faces go to the alpha-tested mesh
+            const gx = x + f.d[0],
+              gy = y + f.d[1],
+              gz = z + f.d[2];
+            if (g(gx, gy, gz) == 37 || so(gx, gy, gz)) continue;
+            const n = pp.length / 3,
+              v = f.s * (0.35 + 0.65 * lt(gx, gy, gz));
+            for (const q of f.c) {
+              pp.push(x + q[0], y + q[1], z + q[2]);
+              pu.push((41 + (q[3] ? 1 - e : e)) / NT, q[4] ? 1 - e : e);
+              pc.push(v, v, v);
+            }
+            pi.push(n, n + 1, n + 2, n + 2, n + 1, n + 3);
+            continue;
+          }
           if (so(x + f.d[0], y + f.d[1], z + f.d[2])) continue;
           const tile =
               t == 23

@@ -42,37 +42,39 @@ function itemGeo(id) {
   for (let fi = 0; fi < 6; fi++) {
     const f = FACES[fi],
       tile =
-        id == 23
-          ? fi == 3 || fi == 2
-            ? 23
-            : fi == 5
-              ? 25
-              : 24
-          : id == 20
-            ? fi == 3
-              ? 21
-              : fi == 2
-                ? 11
-                : 22
-            : id > 8
-              ? id + 1
-              : id == 6
-                ? 8
-                : id == 5
-                  ? 6
-                  : id == 4
-                    ? fi == 2 || fi == 3
-                      ? 4
-                      : 5
-                    : id == 3
-                      ? 3
-                      : id == 2
-                        ? 2
-                        : fi == 3
-                          ? 0
-                          : fi == 2
-                            ? 2
-                            : 1,
+        id == 37
+          ? 41
+          : id == 23
+            ? fi == 3 || fi == 2
+              ? 23
+              : fi == 5
+                ? 25
+                : 24
+            : id == 20
+              ? fi == 3
+                ? 21
+                : fi == 2
+                  ? 11
+                  : 22
+              : id > 8
+                ? id + 1
+                : id == 6
+                  ? 8
+                  : id == 5
+                    ? 6
+                    : id == 4
+                      ? fi == 2 || fi == 3
+                        ? 4
+                        : 5
+                      : id == 3
+                        ? 3
+                        : id == 2
+                          ? 2
+                          : fi == 3
+                            ? 0
+                            : fi == 2
+                              ? 2
+                              : 1,
       n = pos.length / 3;
     for (const q of f.c) {
       pos.push(q[0] - 0.5, q[1] - 0.5, q[2] - 0.5);
@@ -109,7 +111,7 @@ function groundY(x, y, z) {
 }
 function spawnDrop(id, x, y, z) {
   const sc = isSp(id) ? 0.45 : 0.28,
-    m = new THREE.Mesh(itemGeo(id), (isSp(id) ? pmat : mat).clone());
+    m = new THREE.Mesh(itemGeo(id), (isSp(id) || id == 37 ? pmat : mat).clone());
   m.scale.setScalar(sc);
   m.frustumCulled = false;
   const sh = new THREE.Mesh(shadowGeo, shadowMat);

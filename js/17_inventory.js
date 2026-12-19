@@ -1,8 +1,8 @@
-/* Hotbar, inventory (stacks, split, move), 2x2 and crafting table 3x3 recipes, creative item palette. */
+/* Hotbar, inventory (stacks, split, move), crafting 2x2 / table 3x3, furnace screen, creative item palette. */
 
 const ICON = {},
   TILEURL = [],
-  NS = 51,
+  NS = 54,
   slots = new Array(NS).fill(0),
   cnts = new Array(NS).fill(0),
   hcs = [],
@@ -11,12 +11,13 @@ let selSlot = 0,
   invOpen = false,
   carry = -1,
   tableMode = false;
-// 0-8 hotbar, 9-35 inventory, 36-39 2x2 crafting (40 = result), 41-49 crafting table 3x3 (50 = result)
+// 0-8 hotbar, 9-35 inventory, 36-39 2x2 crafting (40 = result), 41-49 crafting table 3x3 (50 = result), 51 furnace input, 52 fuel, 53 output
 const bar = $("bar"),
   inv = $("inv"),
   box = $("invbox"),
   cpan = $("craft"),
   cpan3 = $("craft3"),
+  cfur = $("furnace"),
   pal = $("palette");
 bar.style.backgroundImage = `url(${touch ? TEX.hotbar : TEX.hotbar9})`;
 box.style.backgroundImage = `url(${TEX.inv})`;
@@ -41,18 +42,65 @@ const ITEM_TILE = {
   33: 37,
   34: 38,
   35: 39,
+  36: 40,
 };
 const isSp = (id) => ITEM_TILE[id] !== undefined;
 const HAND = new Set([18, 22, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]); // held like a tool (flipped, handle in your hand)
 const MS = (id) => (id == 7 || id == 21 || id == 22 || (id >= 24 && id <= 35) ? 1 : 64); // max stack size
 const PAL = [
-  1, 2, 3, 9, 4, 5, 6, 10, 11, 12, 13, 20, 23, 14, 15, 16, 17, 18, 19, 7, 21, 22, 24, 25, 26, 27, 28, 29, 30,
-  31, 32, 33, 34, 35,
+  1, 2, 3, 9, 4, 5, 6, 10, 11, 12, 13, 20, 23, 37, 14, 15, 16, 17, 36, 18, 19, 7, 21, 22, 24, 25, 26, 27, 28,
+  29, 30, 31, 32, 33, 34, 35,
 ];
 const FT = { 1: [0, 1, 2], 4: [4, 5, 4], 20: [21, 22, 11] },
-  BTILE = { 2: 2, 3: 3, 5: 6, 6: 8, 9: 10, 10: 11, 11: 12, 12: 13, 13: 14 };
+  BTILE = { 2: 2, 3: 3, 5: 6, 6: 8, 9: 10, 10: 11, 11: 12, 12: 13, 13: 14, 37: 41 };
 const GRID2 = [36, 37, 38, 39],
   GRID3 = [41, 42, 43, 44, 45, 46, 47, 48, 49];
+function pixArt(rows, pal) {
+  const cv = document.createElement("canvas");
+  cv.width = rows[0].length;
+  cv.height = rows.length;
+  const x = cv.getContext("2d");
+  rows.forEach((r, y) =>
+    [...r].forEach((ch, i) => {
+      if (pal[ch]) {
+        x.fillStyle = pal[ch];
+        x.fillRect(i, y, 1, 1);
+      }
+    }),
+  );
+  return cv.toDataURL();
+}
+const FLAMEURL = pixArt(
+  [
+    "....o....",
+    "...oXo...",
+    "...oXo...",
+    "..oXXXo..",
+    "..oXXXo..",
+    ".oXXXXXo.",
+    ".oXXXXXo.",
+    ".oXXXXXo.",
+    "..oXXXo..",
+    "...ooo...",
+  ],
+  { X: "#8b8b8b", o: "#555555" },
+);
+const ARROWURL = pixArt(
+  (() => {
+    const r = [];
+    for (let y = 0; y < 15; y++) {
+      let s = "";
+      for (let x = 0; x < 22; x++) {
+        const sh = y >= 5 && y <= 9 && x <= 13,
+          hd = x >= 14 && Math.abs(y - 7) <= 21 - x;
+        s += sh || hd ? "X" : ".";
+      }
+      r.push(s);
+    }
+    return r;
+  })(),
+  { X: "#8b8b8b" },
+);
 function resetInv() {
   slots.fill(0);
   cnts.fill(0);
@@ -136,6 +184,7 @@ function clickSlot(i) {
     updateUI();
     return;
   }
+  if (i == 53 && carry >= 0) return; // the furnace output slot only gives items
   if (carry < 0) {
     if (slots[i]) carry = i;
     updateUI();
@@ -159,7 +208,7 @@ function clickSlot(i) {
   updateUI();
 }
 function returnCraft() {
-  for (const i of [...GRID2, ...GRID3]) {
+  for (const i of [...GRID2, ...GRID3, 51, 52]) {
     if (!slots[i]) continue;
     const id = slots[i];
     let n = cnts[i];
@@ -173,7 +222,7 @@ let altAt = 0;
 function altSlot(i) {
   // right-click / long-press: place ONE carried item, or split a stack in half
   altAt = performance.now();
-  if (i == 40 || i == 50) return;
+  if (i == 40 || i == 50 || i == 53) return;
   if (carry >= 0 && carry != i) {
     const id = slots[carry];
     if (!slots[i] || (slots[i] == id && cnts[i] < MS(id))) {
@@ -268,6 +317,7 @@ function toggleInv(table) {
   invOpen = !invOpen;
   tableMode = invOpen && table === true;
   inv.classList.toggle("table", tableMode);
+  inv.classList.toggle("furnace", invOpen && table === "furnace");
   inv.style.display = invOpen ? "flex" : "none";
   carry = -1;
   if (!invOpen) returnCraft();
@@ -331,6 +381,25 @@ function buildUI() {
   };
   panel(cpan, "Crafting", GRID2, 40, "cg");
   panel(cpan3, "Crafting Table", GRID3, 50, "cg3");
+  cfur.innerHTML = "<span>Furnace</span>";
+  const fc = document.createElement("div"),
+    mkc = (i) => {
+      const d = document.createElement("div");
+      d.className = "cs";
+      ihs[i] = d;
+      return d;
+    };
+  fc.className = "fcol";
+  const fl = document.createElement("span");
+  fl.className = "flame";
+  fl.style.backgroundImage = `url(${FLAMEURL})`;
+  fc.append(mkc(51), fl, mkc(52));
+  cfur.appendChild(fc);
+  const fa = document.createElement("span");
+  fa.className = "farrow";
+  fa.style.backgroundImage = `url(${ARROWURL})`;
+  cfur.appendChild(fa);
+  cfur.appendChild(mkc(53));
   pal.innerHTML = "";
   for (const id of PAL) {
     const d = document.createElement("div");

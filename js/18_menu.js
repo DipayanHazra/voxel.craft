@@ -48,6 +48,8 @@ function freeWorld() {
   wq.clear();
   sq.clear();
   decayQ.length = 0;
+  freeLOD();
+  lodSig = "";
   pcx = pcz = 1e9;
   ccx = 1e9;
   crack.visible = false;

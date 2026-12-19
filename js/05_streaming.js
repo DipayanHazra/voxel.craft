@@ -1,4 +1,4 @@
-/* Chunk streaming: generates, meshes and unloads chunks around the player (render distance slider). */
+/* Chunk streaming: generates, meshes and unloads chunks around the player (detail radius up to 32 chunks). */
 
 let offs = [];
 function buildOffs() {

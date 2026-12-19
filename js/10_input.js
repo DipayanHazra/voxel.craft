@@ -1,4 +1,4 @@
-/* Input: keyboard, mouse and touch controls, sprint, flying (creative), pause. */
+/* Input: keyboard, mouse and touch controls, sprint, flying (creative), F3, pause. */
 
 const keys = {},
   inp = { x: 0, z: 0, jump: false, down: false },
@@ -9,6 +9,11 @@ let running = false,
   inMenu = true;
 addEventListener("keydown", (e) => {
   if (inMenu || e.target.tagName == "INPUT") return;
+  if (e.code == "F3") {
+    e.preventDefault();
+    toggleDbg();
+    return;
+  }
   keys[e.code] = true;
   if (e.code == "Space" && !e.repeat && creative) {
     const n = performance.now();

@@ -25,7 +25,7 @@ function setB(x, y, z, t, lv) {
   c.b[i] = t;
   c.w[i] = t == 7 ? lv || 8 : t == 23 ? lv : t == 5 && lv == 2 ? 2 : 0;
   c.mod = 1;
-  const cl = (q) => !q || q == 5 || q == 7 || q == 8;
+  const cl = (q) => !q || q == 5 || q == 7 || q == 8 || q == 37;
   if (!cl(t)) {
     if (y > c.top[col]) c.top[col] = y;
   } else if (c.top[col] == y) {

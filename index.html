@@ -8,6 +8,7 @@
   </head>
   <body>
     <div id="cross"></div>
+    <div id="dbg"></div>
     <div id="hand"><div id="arm"></div></div>
     <div id="hold">
       <div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -18,6 +19,7 @@
       <div id="palette"></div>
       <div id="craft"></div>
       <div id="craft3"></div>
+      <div id="furnace"></div>
       <div id="invbox"></div>
     </div>
     <div id="menu">
@@ -27,6 +29,7 @@
         <input id="seed" type="text" placeholder="Seed" maxlength="40" autocomplete="off" /><label id="crow"
           ><input id="creative" type="checkbox" /> Creative mode (infinite items, flying)</label
         ><button id="create" disabled>Create World</button>
+        <p class="credit">Font: Pixelify Sans by Stefie Justprince (SIL Open Font License)</p>
       </div>
     </div>
     <div id="load">
@@ -55,13 +58,15 @@
             >Render distance <span id="rv">10</span> chunks<input
               id="rd"
               type="range"
-              min="4"
-              max="32"
+              min="0"
+              max="100"
               step="1"
-              value="10" /></label
+              value="30" /></label
           ><label class="chk"><input id="aj" type="checkbox" checked /> Auto jump</label
           ><label class="chk"><input id="ib" type="checkbox" /> Instant break (off = 0.5 s per block)</label
           ><label class="chk"><input id="crt" type="checkbox" /> Creative mode (infinite items, flying)</label
+          ><label class="chk"><input id="fogc" type="checkbox" checked /> Fog</label
+          ><label class="chk"><input id="dbgc" type="checkbox" /> Debug screen (F3)</label
           ><label
             >Time of day <span id="tv">07:12</span
             ><input id="tod" type="range" min="0" max="1439" step="1" value="432"
@@ -89,17 +94,19 @@
     <script src="js/03_world.js"></script>
     <script src="js/04_rendering.js"></script>
     <script src="js/05_streaming.js"></script>
-    <script src="js/06_editing.js"></script>
-    <script src="js/07_sky.js"></script>
-    <script src="js/08_player.js"></script>
-    <script src="js/09_input.js"></script>
-    <script src="js/10_interaction.js"></script>
-    <script src="js/11_effects.js"></script>
-    <script src="js/12_drops.js"></script>
-    <script src="js/13_leaves.js"></script>
-    <script src="js/14_game_loop.js"></script>
-    <script src="js/15_inventory.js"></script>
-    <script src="js/16_menu.js"></script>
-    <script src="js/17_boot.js"></script>
+    <script src="js/06_distant_terrain.js"></script>
+    <script src="js/07_editing.js"></script>
+    <script src="js/08_sky.js"></script>
+    <script src="js/09_player.js"></script>
+    <script src="js/10_input.js"></script>
+    <script src="js/11_interaction.js"></script>
+    <script src="js/12_effects.js"></script>
+    <script src="js/13_drops.js"></script>
+    <script src="js/14_leaves.js"></script>
+    <script src="js/15_debug.js"></script>
+    <script src="js/16_game_loop.js"></script>
+    <script src="js/17_inventory.js"></script>
+    <script src="js/18_menu.js"></script>
+    <script src="js/19_boot.js"></script>
   </body>
 </html>

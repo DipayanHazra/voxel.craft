@@ -1,10 +1,10 @@
-/* World generation: seed, terrain from several noises, caves, water, sand, ores, trees, grass and flowers. One chunk = 16 x 64 x 16 blocks. */
+/* World generation: seed, terrain from several noises, caves, oceans, sand, ores, trees, grass and flowers. One chunk = 16 x 64 x 16 blocks. */
 
 // blocks: 0 air,1 grass,2 dirt,3 stone,4 log,5 leaves,6 sand,7 water,8 grass tuft
 const CS = 16,
   H = 64,
   SEA = 24;
-let RD = rdSet,
+let RD = Math.min(rdSet, 32),
   S0 = 0,
   nC,
   nH,
@@ -52,24 +52,14 @@ function hBase(x, z) {
   const hl = fbm(nH, x * 0.015, z * 0.015, 3),
     dt = fbm(nD, x * 0.06, z * 0.06, 2); // hills + fine detail
   const rg = Math.max(0, 1 - Math.abs(fbm(nR, x * 0.01, z * 0.01, 3)) * 2.2); // ridged mountains
-  return (
-    SEA +
-    1 +
-    c * 20 +
-    hl * 7 * (0.4 + m) +
-    dt * 2 +
-    rg * rg * 22 * m -
-    SM(fbm(nL, x * 0.011, z * 0.011, 2), 0.1, 0.28) * 16
-  ); // minus lake basins
+  return SEA + 1 + c * 20 + hl * 7 * (0.4 + m) + dt * 2 + rg * rg * 22 * m;
 }
 let spawnX = 0,
   spawnZ = 0,
   poolX = 1e6,
   poolZ = 1e6;
 function height(x, z) {
-  let h = hBase(x, z);
-  const d = Math.hypot(x - poolX, z - poolZ);
-  if (d < 16) h = lerp(h, SEA - 3, 1 - SM(d, 7, 16)); // guaranteed pool near spawn
+  const h = hBase(x, z);
   return Math.max(2, Math.min(H - 8, Math.round(h)));
 }
 function findSpawn() {
@@ -82,8 +72,6 @@ function findSpawn() {
       if (hBase(x, z) >= SEA + 3.5) {
         spawnX = x;
         spawnZ = z;
-        poolX = x + 18;
-        poolZ = z + 10;
         return;
       }
     }

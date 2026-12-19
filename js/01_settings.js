@@ -1,4 +1,4 @@
-/* Settings and helpers: DOM shortcut, touch detection, saved options (sensitivity, auto jump, instant break, render distance, creative mode), time-of-day controls. */
+/* Settings and helpers: DOM shortcut, touch detection, saved options (sensitivity, auto jump, instant break, render distance, creative, fog), time-of-day controls. */
 
 const $ = (id) => document.getElementById(id);
 const touch = matchMedia("(pointer:coarse)").matches || "ontouchstart" in window;
@@ -12,24 +12,32 @@ let sens = 1,
   rdSet = 10,
   creative = false,
   flying = false,
-  lastSp = 0;
+  lastSp = 0,
+  fogOn = true;
 try {
   const s = JSON.parse(localStorage.getItem("vc") || "{}");
   if (s.sens) sens = s.sens;
   if (s.aj === false) autoJ = false;
   if (s.ib) instant = true;
-  if (s.rd) rdSet = Math.max(4, Math.min(32, s.rd | 0));
+  if (s.rd) rdSet = Math.max(4, Math.min(2048, s.rd | 0));
   if (s.cr) creative = true;
+  if (s.fog === false) fogOn = false;
 } catch (e) {}
 $("sens").value = sens;
 $("sv").textContent = sens.toFixed(1) + "×";
 $("aj").checked = autoJ;
 $("ib").checked = instant;
-$("rd").value = rdSet;
+const rdFromS = (s) => Math.round(4 * Math.pow(512, s / 100)),
+  sFromRd = (r) => Math.round((100 * Math.log(r / 4)) / Math.log(512)); // slider is logarithmic: 4 .. 2048 chunks
+$("rd").value = sFromRd(rdSet);
 $("rv").textContent = rdSet;
+$("fogc").checked = fogOn;
 function save() {
   try {
-    localStorage.setItem("vc", JSON.stringify({ sens, aj: autoJ, ib: instant, rd: rdSet, cr: creative }));
+    localStorage.setItem(
+      "vc",
+      JSON.stringify({ sens, aj: autoJ, ib: instant, rd: rdSet, cr: creative, fog: fogOn }),
+    );
   } catch (e) {}
 }
 $("sens").oninput = (e) => {
@@ -63,13 +71,19 @@ function toggleFly() {
 }
 setCreative(creative);
 $("rd").oninput = (e) => {
-  rdSet = +e.target.value;
+  rdSet = rdFromS(+e.target.value);
   $("rv").textContent = rdSet;
-  RD = rdSet;
+  RD = Math.min(rdSet, 32);
   buildOffs();
   pcx = 1e9;
+  applyFar();
   save();
 };
+$("fogc").onchange = (e) => {
+  fogOn = e.target.checked;
+  save();
+};
+$("dbgc").onchange = (e) => toggleDbg(e.target.checked);
 const fmt = (m) =>
   String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(Math.floor(m % 60)).padStart(2, "0");
 function syncTime() {

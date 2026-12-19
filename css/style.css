@@ -1,3 +1,47 @@
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../assets/fonts/PixelifySans-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../assets/fonts/PixelifySans-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-display: block;
+}
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../assets/fonts/PixelifySans-SemiBold.otf") format("opentype");
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../assets/fonts/PixelifySans-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../assets/fonts/PixelifySans-ExtraBold.otf") format("opentype");
+  font-weight: 800;
+  font-display: block;
+}
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../assets/fonts/PixelifySans-Black.otf") format("opentype");
+  font-weight: 900;
+  font-display: block;
+}
+.credit {
+  margin: 14px 0 0;
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+/* Font: Pixelify Sans, Copyright 2022 Stefie Justprince (justprincedesign@gmail.com). SIL Open Font License 1.1: https://scripts.sil.org/OFL */
+
 :root {
   --panel: rgba(255, 255, 255, 0.9);
   --ink: #1b1f24;
@@ -25,6 +69,7 @@ body {
   user-select: none;
   -webkit-user-select: none;
   font-family:
+    "Pixelify Sans",
     system-ui,
     -apple-system,
     sans-serif;
@@ -415,7 +460,8 @@ body:not(.touch) #bar {
   right: 2px;
   bottom: 0;
   font:
-    700 11px/1 system-ui,
+    700 11px/1 "Pixelify Sans",
+    system-ui,
     sans-serif;
   color: #fff;
   text-shadow: 1px 1px 0 #333;
@@ -597,4 +643,81 @@ body.creative #inv:not(.table) #palette {
   justify-content: center;
   margin-top: 12px;
   font-size: 14px;
+}
+#dbg {
+  position: fixed;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  display: none;
+  justify-content: space-between;
+  z-index: 7;
+  pointer-events: none;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: pre;
+}
+#dbg > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+#dbg > div.r {
+  align-items: flex-end;
+  text-align: right;
+}
+#dbg span {
+  background: rgba(0, 0, 0, 0.5);
+  padding: 0 3px;
+}
+body.menu #dbg {
+  display: none !important;
+}
+#furnace {
+  display: none;
+  align-items: center;
+  gap: calc(var(--iw) * 0.03);
+  margin-bottom: calc(var(--iw) * 0.02);
+  padding: calc(var(--iw) * 0.02) calc(var(--iw) * 0.04);
+  background: #c6c6c6;
+  border: 3px solid #000;
+  font-size: calc(var(--iw) * 0.04);
+  color: #404040;
+}
+#inv.furnace #furnace {
+  display: flex;
+}
+#inv.furnace #craft,
+#inv.furnace #craft3,
+#inv.furnace #palette {
+  display: none !important;
+}
+.fcol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--iw) * 0.01);
+}
+.flame {
+  display: block;
+  width: calc(var(--iw) * 0.07);
+  height: calc(var(--iw) * 0.07);
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+.farrow {
+  display: block;
+  width: calc(var(--iw) * 0.12);
+  height: calc(var(--iw) * 0.08);
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+button,
+input,
+label {
+  font-family: inherit;
+}
+body {
+  font-synthesis: none;
 }

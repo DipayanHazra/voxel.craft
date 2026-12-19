@@ -50,6 +50,8 @@ function loadImg(src) {
       TEX.sword_stone,
       TEX.sword_iron,
       TEX.sword_diamond,
+      TEX.ingot,
+      TEX.glass,
       TEX.moon,
       TEX.bucket,
       TEX.puff,
@@ -101,7 +103,7 @@ function loadImg(src) {
     opacity: 0.72,
     depthWrite: false,
   });
-  const mt = new THREE.Texture(imgs[40]);
+  const mt = new THREE.Texture(imgs[42]);
   mt.needsUpdate = true;
   mt.magFilter = mt.minFilter = THREE.NearestFilter;
   mt.generateMipmaps = false;
@@ -111,11 +113,11 @@ function loadImg(src) {
   );
   moonM.frustumCulled = false;
   scene.add(moonM);
-  const iso = (el, tp, lf, rt) => {
+  const iso = (el, tp, lf, rt, bg) => {
     const c = el.getContext("2d");
     c.imageSmoothingEnabled = false;
     c.clearRect(0, 0, 64, 64);
-    c.fillStyle = "#2b2118";
+    c.fillStyle = bg || "#2b2118";
     c.beginPath();
     c.moveTo(32, 6);
     c.lineTo(56, 18);
@@ -178,7 +180,7 @@ function loadImg(src) {
     const c2 = ic.getContext("2d");
     c2.clearRect(0, 0, 64, 64);
     c2.imageSmoothingEnabled = false;
-    c2.drawImage(imgs[41], 1, 1, 62, 62);
+    c2.drawImage(imgs[43], 1, 1, 62, 62);
     ICON[7] = ic.toDataURL();
   } // water = bucket
   {
@@ -193,16 +195,18 @@ function loadImg(src) {
     for (const id in ITEM_TILE) ICON[id] = mkS(imgs[ITEM_TILE[id]]);
     ICON[20] = mk(imgs[21], imgs[22], imgs[22]);
     ICON[23] = mk(imgs[23], imgs[25], imgs[24]);
+    iso(ic, imgs[41], imgs[41], imgs[41], "rgba(200,235,240,.4)");
+    ICON[37] = ic.toDataURL();
   } // poppy, coal, raw iron, diamond
   buildUI();
   $("arm").style.backgroundImage = `url(${TEX.hand})`;
-  crackT = makeCrack(imgs[42]);
+  crackT = makeCrack(imgs[44]);
   for (let i = 0; i < 6; i++) {
     const c3 = document.createElement("canvas");
     c3.width = c3.height = 16;
     const x3 = c3.getContext("2d");
     x3.imageSmoothingEnabled = false;
-    x3.drawImage(imgs[42], i * 16, 0, 16, 16, 0, 0, 16, 16);
+    x3.drawImage(imgs[44], i * 16, 0, 16, 16, 0, 0, 16, 16);
     const tx = new THREE.CanvasTexture(c3);
     tx.magFilter = tx.minFilter = THREE.NearestFilter;
     tx.generateMipmaps = false;
@@ -218,6 +222,7 @@ function loadImg(src) {
     $("menu").style.backgroundImage = $("load").style.backgroundImage = `url(${c.toDataURL()})`;
   } // darker dirt tiles
   buildOffs();
+  applyFar();
   setSeed(0);
   $("create").disabled = false;
   loop();

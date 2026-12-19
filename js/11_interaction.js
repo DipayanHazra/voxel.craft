@@ -1,4 +1,4 @@
-/* Targeting ray, block highlight, placing blocks, bucket, crafting table and furnace placement. */
+/* Targeting ray, block highlight, placing blocks, bucket, crafting table and furnace. */
 
 const REACH = 6,
   dirv = new THREE.Vector3();
@@ -58,6 +58,10 @@ function act(hit) {
       toggleInv(true);
       return;
     } // crafting table
+    if (get(hit.x, hit.y, hit.z) == 23) {
+      toggleInv("furnace");
+      return;
+    } // furnace
     if (sel == 21) {
       // empty bucket: scoop up a water source
       if (get(hit.x, hit.y, hit.z) == 7 && lvl(hit.x, hit.y, hit.z) >= 9) {
