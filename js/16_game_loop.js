@@ -151,6 +151,7 @@ function loop() {
   last = now;
   if (inMenu) return;
   if (running) update(dt);
+  if (running || invOpen) updateFurnaces(dt);
   stream(ready ? (running ? 5 : 14) : 30);
   if (!ready) {
     const pr = loadProgress(),

@@ -52,6 +52,7 @@ function loadImg(src) {
       TEX.sword_diamond,
       TEX.ingot,
       TEX.glass,
+      TEX.ffronton,
       TEX.moon,
       TEX.bucket,
       TEX.puff,
@@ -103,7 +104,7 @@ function loadImg(src) {
     opacity: 0.72,
     depthWrite: false,
   });
-  const mt = new THREE.Texture(imgs[42]);
+  const mt = new THREE.Texture(imgs[43]);
   mt.needsUpdate = true;
   mt.magFilter = mt.minFilter = THREE.NearestFilter;
   mt.generateMipmaps = false;
@@ -180,7 +181,7 @@ function loadImg(src) {
     const c2 = ic.getContext("2d");
     c2.clearRect(0, 0, 64, 64);
     c2.imageSmoothingEnabled = false;
-    c2.drawImage(imgs[43], 1, 1, 62, 62);
+    c2.drawImage(imgs[44], 1, 1, 62, 62);
     ICON[7] = ic.toDataURL();
   } // water = bucket
   {
@@ -200,13 +201,13 @@ function loadImg(src) {
   } // poppy, coal, raw iron, diamond
   buildUI();
   $("arm").style.backgroundImage = `url(${TEX.hand})`;
-  crackT = makeCrack(imgs[44]);
+  crackT = makeCrack(imgs[45]);
   for (let i = 0; i < 6; i++) {
     const c3 = document.createElement("canvas");
     c3.width = c3.height = 16;
     const x3 = c3.getContext("2d");
     x3.imageSmoothingEnabled = false;
-    x3.drawImage(imgs[44], i * 16, 0, 16, 16, 0, 0, 16, 16);
+    x3.drawImage(imgs[45], i * 16, 0, 16, 16, 0, 0, 16, 16);
     const tx = new THREE.CanvasTexture(c3);
     tx.magFilter = tx.minFilter = THREE.NearestFilter;
     tx.generateMipmaps = false;

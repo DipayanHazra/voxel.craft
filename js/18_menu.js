@@ -50,6 +50,12 @@ function freeWorld() {
   decayQ.length = 0;
   freeLOD();
   lodSig = "";
+  furnaces.clear();
+  curFurnace = "";
+  for (const i of [51, 52, 53]) {
+    slots[i] = 0;
+    cnts[i] = 0;
+  }
   pcx = pcz = 1e9;
   ccx = 1e9;
   crack.visible = false;

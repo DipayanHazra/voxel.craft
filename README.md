@@ -85,14 +85,15 @@ Up to 32 chunks are fully detailed; beyond that the view is extended with cheap,
 - Inventory: click an item, then a slot, to move it. Right-click (long-press on touch) places one item or splits a stack.
 - **Bucket:** placing water empties it. Aim the empty bucket at a water source and use it to fill it again.
 - **Water:** a source spreads 5 blocks on flat ground, pours down cliffs without spreading, and dries up when the source is blocked or picked up.
-- **Crafting (2x2 in the inventory, 3x3 at a crafting table - right-click the table):**
-  - 1 log = 4 planks
-  - 4 planks in a square = crafting table
-  - 2 planks stacked = 4 sticks
-  - 2 raw iron anywhere = shears
-  - 3 raw iron in a V (3 wide, 2 tall) = bucket (needs the table)
-- Right-click a furnace to open its screen (input, fuel and output slots; smelting is not wired up yet).
-- Swords, axes, pickaxes, glass, iron ingots and the furnace have no recipes yet (get them in creative mode).
+- **Crafting** (2x2 in the inventory, 3x3 at a crafting table - right-click the table). Shapes can sit anywhere in the grid:
+  - 1 log = 4 planks; 4 planks in a square = crafting table; 2 planks stacked = 4 sticks
+  - 2 iron ingots anywhere = shears; 3 iron ingots in a V = bucket (table)
+  - 8 cobblestone in a ring = furnace (table)
+  - Sword (2 material + stick), pickaxe (3 material + 2 sticks), axe (3 material in an L + 2 sticks), in wood (planks), stone (cobblestone), iron (iron ingot) and diamond (table)
+- **Furnace:** right-click it. Raw iron -> iron ingot, sand -> glass, cobblestone -> stone, 10 seconds per item.
+  Fuel: coal 80 s, log 15 s, planks 15 s, stick 5 s. It keeps working when closed and its front lights up.
+- Tools, glass, iron ingots and the furnace can also be taken from the creative palette.
+- The full list of recipes and ideas for improving the game is in `recipes_and_ideas.txt`.
 - **Creative mode** (tick it in the main menu or pause menu): infinite items from a palette, blocks break instantly, no drops, flying.
 
 ## Textures

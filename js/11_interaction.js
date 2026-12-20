@@ -59,7 +59,7 @@ function act(hit) {
       return;
     } // crafting table
     if (get(hit.x, hit.y, hit.z) == 23) {
-      toggleInv("furnace");
+      openFurnace(hit.x, hit.y, hit.z);
       return;
     } // furnace
     if (sel == 21) {

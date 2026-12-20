@@ -239,6 +239,7 @@ function mining(dt, hit) {
       const did = fl ? 14 : bid == 8 || bid == 7 ? 0 : (DROP[bid] ?? bid);
       if (did && !creative) spawnDrop(did, hit.x, hit.y, hit.z);
     }
+    if (bid == 23) dropFurnace(hit.x, hit.y, hit.z);
     if (bid == 5 && !creative) leafDrops(hit.x, hit.y, hit.z);
     if (bid == 4) scheduleDecay(hit.x, hit.y, hit.z);
     mT = 0;

@@ -82,7 +82,7 @@ const FACES = [
   },
 ];
 const AO = [0.45, 0.65, 0.82, 1],
-  NT = 42; // NT = tiles in atlas
+  NT = 43; // NT = tiles in atlas
 let mat, pmat, wmat;
 function put(c, k, P, U, Cc, I, mt, ro) {
   if (c[k]) {
@@ -254,8 +254,10 @@ function buildChunk(c) {
               t == 23
                 ? fi == 3 || fi == 2
                   ? 23
-                  : fi + 1 == c.w[lx + 16 * lz + 256 * y]
-                    ? 25
+                  : fi + 1 == (c.w[lx + 16 * lz + 256 * y] & 7)
+                    ? c.w[lx + 16 * lz + 256 * y] & 8
+                      ? 42
+                      : 25
                     : 24
                 : t == 20
                   ? fi == 3

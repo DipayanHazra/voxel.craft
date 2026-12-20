@@ -721,3 +721,14 @@ label {
 body {
   font-synthesis: none;
 }
+.flame,
+.farrow {
+  position: relative;
+}
+.flame i,
+.farrow i {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
